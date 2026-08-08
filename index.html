@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة مَرحَب الفندقية الذكية | Marhab OS Business</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: #030303; 
+            color: #f8fafc; 
+            overflow-x: hidden; 
+        }
+        .font-luxury { 
+            font-family: 'Playfair Display', 'Tajawal', serif; 
+        }
+        
+        /* Glassmorphism Styles */
+        .glass-panel { 
+            background: rgba(10, 10, 10, 0.8); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(212, 175, 55, 0.15); 
+        }
+        .glass-card-hover { 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
+        .glass-card-hover:hover { 
+            transform: translateY(-8px) scale(1.02); 
+            border-color: #d4af37; 
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15); 
+        }
+        
+        /* Gold Branding Accent */
+        .gold-glow { 
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.4); 
+        }
+        .gold-border-glow { 
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.15); 
+        }
+        
+        /* Custom Smooth Scrollbar */
+        ::-webkit-scrollbar { 
+            width: 6px; 
+        }
+        ::-webkit-scrollbar-thumb { 
+            background: #1e293b; 
+            border-radius: 10px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { 
+            background: #d4af37; 
+        }
+
+        /* Hover Details Overlay Slide-in - تم الحل هنا للسماح بالنقر */
+        .details-overlay { 
+            transform: translateY(100%); 
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+            pointer-events: none; /* يمنع التداخل في الحالة العادية */
+        }
+        .card-container:hover .details-overlay { 
+            transform: translateY(0); 
+            pointer-events: auto; /* يسمح بالنقر على الأزرار عند الظهور */
+        }
+
+        /* Keyframe Animations */
+        @keyframes subtle-pulse { 
+            0%, 100% { opacity: 0.2; transform: scale(1); } 
+            50% { opacity: 0.4; transform: scale(1.05); } 
+        }
+        .animate-subtle-pulse { 
+            animation: subtle-pulse 6s ease-in-out infinite; 
+        }
+        #contactus{
+            background-color: var(--gold-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            background-color: var(--gold-primary);
+            color: #ffffff !important;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-500 selection:text-black">
+
+    <!-- 1. شاشة التحميل الترحيبية الدقيقة والمرحلية (Splash Screen) -->
+    <div id="splash-screen" class="fixed inset-0 bg-[#030303] z-[9999] flex flex-col items-center justify-center transition-all duration-1000 ease-in-out">
+        <div class="absolute w-[600px] h-[600px] bg-amber-500/5 rounded-full blur-[140px] pointer-events-none animate-subtle-pulse"></div>
+        
+        <div class="z-10 text-center flex flex-col items-center justify-center max-w-xl px-8">
+            <span class="text-amber-500/50 font-medium text-xs tracking-[0.6em] mb-6 block uppercase">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</span>
+            
+            <div class="relative mb-2">
+                <h1 class="text-6xl md:text-7xl font-black tracking-[0.15em] text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-600 drop-shadow-[0_0_35px_rgba(212,175,55,0.25)]">
+                    MARHAB
+                </h1>
+            </div>
+            <div class="text-[10px] text-amber-500/60 uppercase tracking-[0.5em] mb-12 font-bold">Luxury Hospitality & Suites</div>
+            
+            <div class="w-80 h-[2px] bg-slate-900 rounded-full overflow-hidden relative mb-4">
+                <div id="splash-progress" class="h-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 w-0 transition-all duration-1000 ease-out"></div>
+            </div>
+            
+            <div id="splash-status" class="text-xs text-slate-500 tracking-wider font-light h-6">جاري فحص الاتصال الآمن بالخادم الرئيسي...</div>
+            
+            <button onclick="skipSplash()" class="mt-8 text-[11px] text-slate-600 hover:text-amber-500 transition-colors tracking-widest uppercase border border-slate-900 hover:border-amber-500/20 px-4 py-1.5 rounded-full">
+                تخطي التحميل الترحيبي ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. واجهة الموقع الإلكتروني الفخم للتعريف بالفندق والخدمات -->
+    <div id="landing-page" class="relative min-h-screen w-full flex flex-col justify-between z-40 transition-all duration-1000 ease-in-out">
+        <div class="absolute top-0 right-0 w-[40%] h-[60%] bg-gradient-to-bl from-amber-500/5 to-transparent blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-[30%] h-[50%] bg-gradient-to-tr from-amber-500/5 to-transparent blur-[120px] pointer-events-none"></div>
+
+        <header class="w-full max-w-7xl mx-auto px-8 py-6 flex items-center justify-between z-50">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-l from-amber-300 to-amber-500 font-luxury">MARHAB</span>
+                <span class="text-[9px] border border-amber-500/30 text-amber-500/80 px-2 py-0.5 rounded uppercase tracking-wider font-bold">Suites</span>
+            </div>
+            <nav class="hidden md:flex items-center gap-8 text-sm text-slate-400">
+                <a href="#about" onclick="scrollToSection('about-luxury')" class="hover:text-amber-500 transition-colors">عن الشقق الفاخرة</a>
+                <a href="#services" onclick="scrollToSection('explore-suites')" class="hover:text-amber-500 transition-colors">الأجنحة والخدمات</a>
+                <a href="#kpis" onclick="scrollToSection('stats-section')" class="hover:text-amber-500 transition-colors">المقومات التشغيلية</a>
+            </nav>
+            <button onclick="showLoginScreen()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold px-6 py-2.5 rounded-full text-xs transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)] tracking-wider">
+                تسجيل دخول النظام الآمن ➔
+            </button>
+        </header>
+
+        <main class="w-full max-w-7xl mx-auto px-8 py-12 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-40">
+            <div class="lg:col-span-7 text-right space-y-8">
+                <span class="text-amber-500 text-sm tracking-[0.3em] font-bold block">مجموعة فنادق وشقق مَرحَب المفروشة</span>
+                <h1 class="text-5xl md:text-7xl font-extrabold leading-[1.25] text-white font-luxury">
+                    الفخامة تلتقي بذكاء <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600">التشغيل الفندقي</span>
+                </h1>
+                <p id="about-luxury" class="text-slate-400 text-lg leading-relaxed max-w-2xl font-light">
+                    نظام متقدم وحلول برمجية ذكية متكاملة مصممة خصيصاً لإدارة الشقق المفروشة الفاخرة والفنادق. تحكم مركزي شامل يربط غرف الضيوف، وحركات المحاسبة، والمطعم، وكافيه اللاونج، والصيانة في لوحة ذكية واحدة.
+                </p>
+                <div class="flex flex-wrap gap-4 pt-4">
+                    <button onclick="showLoginScreen()" class="bg-gradient-to-r from-amber-500 to-amber-600 text-black font-bold px-8 py-4 rounded-xl text-sm transition-all hover:scale-105 shadow-[0_10px_25px_rgba(212,175,55,0.25)] flex items-center gap-3">
+                        <span>الدخول الفوري للنظام المالي والتشغيلي</span>
+                        <span class="text-base">🏢</span>
+                    </button>
+                    <button onclick="scrollToSection('explore-suites')" class="border border-slate-800 hover:border-amber-500/40 text-slate-300 hover:text-white font-medium px-8 py-4 rounded-xl text-sm transition-all flex items-center gap-2">
+                        <span>استكشاف الأجنحة والخدمات المتاحة</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="stats-section" class="lg:col-span-5 flex justify-center z-30">
+                <div class="glass-panel w-full max-w-sm rounded-3xl p-6 relative gold-border-glow overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-[40px] pointer-events-none"></div>
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-xs text-amber-500 tracking-wider uppercase font-bold">بوابة مَرحَب الذكية</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-black/50 border border-slate-900 p-4 rounded-xl flex items-center justify-between">
+                            <div class="text-right">
+                                <h4 class="text-xs text-slate-500 mb-1">نسبة الإشغال الإجمالية</h4>
+                                <p class="text-xl font-bold text-white">84.2%</p>
+                            </div>
+                            <span class="text-2xl">📈</span>
+                        </div>
+                        <div class="bg-black/50 border border-slate-900 p-4 rounded-xl flex items-center justify-between">
+                            <div class="text-right">
+                                <h4 class="text-xs text-slate-500 mb-1">إيرادات اليوم المتوقعة</h4>
+                                <p class="text-xl font-bold text-emerald-400">12,450 ر.س</p>
+                            </div>
+                            <span class="text-2xl">💰</span>
+                        </div>
+                        <div class="bg-black/50 border border-slate-900 p-4 rounded-xl flex items-center justify-between">
+                            <div class="text-right">
+                                <h4 class="text-xs text-slate-500 mb-1">طلبات الصيانة المفتوحة</h4>
+                                <p class="text-xl font-bold text-amber-400">1 طلب نشط</p>
+                            </div>
+                            <span class="text-2xl">🔧</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="w-full py-6 text-center text-xs text-slate-600 border-t border-slate-950 mt-12">
+            جميع الحقوق محفوظة © فندق مَرحَب للأجنحة المفروشة ٢٠٢٦
+        </footer>
+    </div>
+
+    <!-- 3. شاشة تسجيل الدخول وإنشاء الحساب (المطورة والمفصولة) -->
+    <div id="login-screen" class="hidden fixed inset-0 bg-[#030303]/90 backdrop-blur-2xl z-50 flex items-center justify-center p-4 transition-all duration-500 overflow-y-auto">
+        <div class="absolute w-[450px] h-[450px] bg-amber-500/5 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="glass-panel w-full max-w-md p-8 rounded-3xl relative gold-border-glow my-8">
+            <button onclick="hideLoginScreen()" class="absolute top-6 left-6 text-slate-500 hover:text-white text-lg transition-colors">✕</button>
+            
+            <div class="text-center mb-6">
+                <span class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-amber-600 font-luxury tracking-widest block mb-2">MARHAB OS</span>
+                <p id="auth-subtitle" class="text-xs text-slate-400">يرجى تسجيل الدخول للوصول لقاعدة البيانات</p>
+            </div>
+
+            <!-- Tabs: Login or Register -->
+            <div class="flex p-1 bg-black/50 border border-slate-800 rounded-xl mb-6">
+                <button onclick="setAuthMode(true)" id="tab-login" class="flex-1 py-2 text-sm font-bold bg-amber-500/10 text-amber-500 rounded-lg transition-all">تسجيل الدخول</button>
+                <button onclick="setAuthMode(false)" id="tab-register" class="flex-1 py-2 text-sm text-slate-400 hover:text-white transition-all">حساب جديد</button>
+            </div>
+
+            <div class="space-y-4">
+                
+                <!-- Role Selection (مخفي في الدخول، ظاهر في التسجيل) -->
+                <div id="role-group" class="hidden flex gap-4 p-3 border border-slate-800 rounded-xl bg-black/30">
+                    <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                        <input type="radio" name="user_role" value="customer" checked onchange="handleRoleChange()" class="accent-amber-500">
+                        عميل / نزيل جديد
+                    </label>
+                    <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                        <input type="radio" name="user_role" value="employee" onchange="handleRoleChange()" class="accent-amber-500">
+                        موظف فندقي
+                    </label>
+                </div>
+
+                <!-- Full Name (للتسجيل فقط) -->
+                <div id="fullname-group" class="hidden">
+                    <label class="text-xs text-slate-400 block mb-2">الاسم الكامل</label>
+                    <input id="auth-fullname" type="text" placeholder="مثال: محمد عبدالله" class="w-full bg-black border border-slate-800 focus:border-amber-500 p-3 rounded-xl text-sm text-white outline-none">
+                </div>
+                
+                <!-- Employee Specific Fields (للموظف فقط) -->
+                <div id="employee-fields" class="hidden space-y-4">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">اسم الفرع</label>
+                        <select id="auth-branch" class="w-full bg-black border border-slate-800 focus:border-amber-500 p-3 rounded-xl text-sm text-white outline-none">
+                            <option value="فرع الرياض الرئيسي">فرع الرياض الرئيسي - العليا</option>
+                            <option value="فرع مكة المكرمة">فرع مكة المكرمة - العزيزية</option>
+                            <option value="فرع جدة">فرع جدة - الكورنيش</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">اسم القسم</label>
+                        <select id="auth-dept" class="w-full bg-black border border-slate-800 focus:border-amber-500 p-3 rounded-xl text-sm text-white outline-none">
+                            <option value="الاستقبال">قسم الاستقبال والحجوزات</option>
+                            <option value="المحاسبة">الإدارة المالية والمحاسبة</option>
+                            <option value="الإدارة">الإدارة العامة والموارد</option>
+                            <option value="الصيانة">فريق التشغيل والصيانة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Always visible: Username & Password -->
+                <div>
+                    <label class="text-xs text-slate-400 block mb-2">اسم المستخدم</label>
+                    <input id="auth-username" type="text" placeholder="أدخل اسم المستخدم" class="w-full bg-black border border-slate-800 focus:border-amber-500 p-3 rounded-xl text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-2">كلمة المرور</label>
+                    <input id="auth-password" type="password" placeholder="••••••••" class="w-full bg-black border border-slate-800 focus:border-amber-500 p-3 rounded-xl text-sm text-white outline-none">
+                </div>
+                
+                <!-- Confirm Password (للتسجيل فقط) -->
+                <div id="confirm-password-group" class="hidden">
+                    <label class="text-xs text-slate-400 block mb-2">تأكيد كلمة المرور</label>
+                    <input id="auth-confirm-password" type="password" placeholder="••••••••" class="w-full bg-black border border-slate-800 focus:border-amber-500 p-3 rounded-xl text-sm text-white outline-none">
+                </div>
+                
+                <button id="auth-main-btn" onclick="submitAuth()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold p-4 rounded-xl text-sm transition-all mt-6 shadow-[0_5px_15px_rgba(212,175,55,0.2)]">
+                    مصادقة الاتصال والمتابعة ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. واجهة نظام التشغيل المتكاملة (Marhab OS Business Dashboard) -->
+    <div id="dashboard-app" class="hidden h-screen w-full flex overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar w-64 flex flex-col p-6 z-20 shadow-2xl bg-[#090909] border-l border-slate-900">
+            <div class="mb-8 text-center">
+                <span class="text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-l from-amber-400 to-amber-600 font-luxury">MARHAB</span>
+                <div class="text-[9px] text-amber-500/70 uppercase tracking-[0.4em] mt-1 font-bold">Business Edition</div>
+            </div>
+            
+            <nav class="space-y-1 flex-1 overflow-y-auto pr-1" id="nav-menu">
+                <button onclick="renderView('reception')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="reception">
+                    <span>🏨</span> الاستقبال والحجوزات
+                </button>
+                <button onclick="renderView('restaurant')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="restaurant">
+                    <span>🍽️</span> المطعم الرئيسي
+                </button>
+                <button onclick="renderView('cafe')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="cafe">
+                    <span>☕</span> كافيه اللاونج
+                </button>
+                <button onclick="renderView('laundry')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="laundry">
+                    <span>🧼</span> المغسلة الفندقية
+                </button>
+                <button onclick="renderView('accounting')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="accounting">
+                    <span>💰</span> الإدارة المالية
+                </button>
+                <button onclick="renderView('maintenance')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="maintenance">
+                    <span>🛠️</span> الصيانة الدورية
+                </button>
+                <button onclick="renderView('admin')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" data-view="admin">
+                    <span>💼</span> الإدارة العامة (المستخدمين)
+                </button>
+                <button onclick="renderView('contactus')" class="nav-link w-full text-right p-3 rounded-xl block text-slate-400 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2" id="contactus" data-view="contactus">
+                    <a href="contact us.html">تواصل معنا</a>  
+                </button>
+            </nav>
+
+            <div class="mt-auto pt-4 border-t border-slate-900 space-y-2">
+                <button onclick="openAI()" class="w-full bg-gradient-to-r from-slate-950 to-black border border-slate-800 py-3 rounded-xl text-sm hover:border-amber-500/40 transition-all flex items-center justify-center gap-2 group">
+                    <span class="group-hover:animate-pulse">✨</span> المستشار الذكي (AI)
+                </button>
+                
+                <button onclick="logout()" class="w-full border border-red-500/20 hover:border-red-500/50 hover:bg-red-950/20 text-red-400 py-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                    <span>🚪</span> تسجيل الخروج الآمن
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="flex-1 flex flex-col h-full relative bg-[#040404]">
+            <header class="h-24 flex flex-col justify-center px-8 z-10 sticky top-0 border-b border-slate-900 bg-[#040404]/90 backdrop-blur-md">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="view-title" class="text-2xl font-bold text-white font-luxury">الاستقبال والحجوزات</h2>
+                        <p id="view-subtitle" class="text-xs text-slate-400 mt-1">إدارة الأجنحة المفروشة وحالة النزلاء</p>
+                    </div>
+                    <div class="flex items-center gap-6">
+                        <div class="hidden lg:flex flex-col items-end border-l border-slate-900 pl-6 ml-2">
+                            <span class="text-xs text-amber-500 font-bold" id="session-user-name">أهلاً بك: </span>
+                            <span class="text-[10px] text-slate-500" id="session-user-role"></span>
+                        </div>
+                        
+                        <div class="hidden lg:flex items-center gap-4 mr-6 border-r border-slate-900 pr-6">
+                            <div class="text-left">
+                                <div class="text-[10px] text-slate-500">إجمالي إيرادات اليوم</div>
+                                <div class="text-lg font-bold text-emerald-400" id="total-revenue-label">12,450 ر.س</div>
+                            </div>
+                        </div>
+                        
+                        <button id="dynamic-add-btn" onclick="openModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-extrabold px-6 py-3 rounded-xl text-xs transition-all shadow-[0_4px_15px_rgba(212,175,55,0.3)] flex items-center gap-2">
+                            <span id="btn-icon">+</span> <span id="btn-text">إضافة جناح</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <section class="flex-1 p-8 overflow-y-auto">
+                <div id="grid-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 5. نظام الإشعارات المنبثقة الذكي -->
+    <div id="toast-container" class="fixed bottom-6 left-6 z-[10000] flex flex-col gap-3 max-w-sm w-full"></div>
+
+    <!-- 6. النوافذ التفاعلية المنبثقة (تم تحديثها لدعم التعديل) -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="glass-panel p-8 rounded-3xl w-full max-w-md border border-slate-800 shadow-2xl transform scale-95 transition-transform duration-300" id="modal-content">
+            <h3 id="modal-title" class="text-lg font-bold mb-6 text-white border-b border-slate-900 pb-4 font-luxury text-amber-500">إضافة وحدة</h3>
+            
+            <div id="modal-form" class="space-y-4"></div>
+
+            <div class="flex justify-end gap-3 mt-8">
+                <button onclick="closeModal()" class="px-5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all text-xs">إلغاء</button>
+                <button onclick="saveEntry()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black px-6 py-2.5 rounded-xl text-xs font-bold transition-all shadow-[0_4px_15px_rgba(212,175,55,0.2)]">حفظ السجل</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. نافذة المستشار الذكي الفندقي (Marhab AI Advisor) الأصلي -->
+    <div id="ai-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg glass-panel p-6 rounded-3xl border border-slate-800 shadow-2xl">
+            <h3 class="text-amber-500 font-bold mb-4 flex items-center gap-2 font-luxury"><span>✨</span> المستشار الذكي لمجموعة مَرحَب الفندقية</h3>
+            <div id="ai-chat" class="h-64 overflow-y-auto bg-black border border-slate-900 p-4 rounded-xl mb-4 text-xs text-slate-300 space-y-3">
+                <div class="bg-slate-900/60 border border-slate-800 p-3 rounded-xl inline-block max-w-[85%] text-right leading-relaxed">أهلاً بك يا سعادة المدير. أنا مستشارك الرقمي المدرب على كود ومواصفات أوراق "مرحب" التشغيلية. كيف يمكنني خدمتك في الحسابات، تحسين الإشغال، أو بلاغات الصيانة الآن؟</div>
+            </div>
+            <div class="flex gap-2">
+                <input id="ai-input" type="text" placeholder="مثلاً: صغ لي رسالة اعتذار فاخرة لتأخر تنظيف الجناح..." class="flex-1 bg-black p-3.5 rounded-xl border border-slate-900 outline-none text-white focus:border-amber-500 text-xs">
+                <button onclick="sendToAI()" class="bg-amber-500 hover:bg-amber-400 text-black px-5 rounded-xl text-xs font-bold transition-colors">إرسال</button>
+            </div>
+            <button onclick="closeAI()" class="w-full mt-4 text-[10px] text-slate-500 hover:text-white transition-colors uppercase tracking-widest">إغلاق لوحة المساعد</button>
+        </div>
+    </div>
+
+    <script>
+        // إعداد قاعدة بيانات المستخدمين
+        const defaultUsers = [
+            { username: 'أحمد', password: '123', name: 'أحمد شريف', role: 'employee', dept: 'الإدارة', branch: 'فرع الرياض الرئيسي' },
+            { username: 'سارة', password: '123', name: 'سارة محمد', role: 'employee', dept: 'الاستقبال', branch: 'فرع الرياض الرئيسي' }
+        ];
+        
+        if (!localStorage.getItem('marhab_users_db')) {
+            localStorage.setItem('marhab_users_db', JSON.stringify(defaultUsers));
+        }
+
+        let editingIndex = -1; 
+        let currentView = 'reception';
+        
+        // الأقسام والبيانات الأصلية بالكامل
+        const views = {
+            reception: { 
+                title: 'الاستقبال والحجوزات', subtitle: 'إدارة وتخصيص الأجنحة المفروشة وتتبع النزلاء', btnText: 'إضافة جناح',
+                data: [
+                    { id: '101', title: 'جناح ملكي فاخر', price: 1500, status: 'متاح', color: 'emerald', detail: 'إطلالة بحرية كاملة، غرفتين نوم وصالة طعام، جاكوزي خاص' },
+                    { id: '102', title: 'شقة مفروشة عائلية', price: 650, status: 'مشغول', color: 'red', detail: 'ثلاث غرف، مطبخ متكامل، النزيل: عائلة المهندس أحمد' },
+                    { id: '203', title: 'جناح رجال الأعمال', price: 950, status: 'تحت التجهيز', color: 'amber', detail: 'صالة اجتماعات مصغرة، إنترنت فائق السرعة، مكتب خاص' }
+                ] 
+            },
+            restaurant: { 
+                title: 'المطعم الرئيسي', subtitle: 'إدارة وجبات النزلاء الخارجيين والداخليين', btnText: 'تسجيل طلب طعام',
+                data: [
+                    { id: 'طاولة 4', title: 'وجبة عشاء عائلية (مأكولات بحرية)', price: 420, status: 'جاري التحضير', color: 'amber', detail: 'طلب خارجي - طاولة كبار الشخصيات' },
+                    { id: 'جناح 102', title: 'خدمة الغرف - فطور أمريكي مع قهوة', price: 110, status: 'تم التسليم', color: 'emerald', detail: 'نزيل الجناح 102 - تسليم فوري' }
+                ] 
+            },
+            cafe: { 
+                title: 'كافيه اللاونج', subtitle: 'إدارة الطلبات السريعة والمشروبات الساخنة والباردة', btnText: 'طلب كافيه جديد',
+                data: [
+                    { id: 'طلب سفري', title: '٢ إسبريسو + قطعتين كيك شوكولاتة', price: 75, status: 'تم التسليم', color: 'emerald', detail: 'طلب خارجي سريع' },
+                    { id: 'طاولة الردهة', title: 'شاي مغربي أصيل وجرة مياه', price: 40, status: 'جاري التحضير', color: 'amber', detail: 'جلسة اللوبي الرئيسية' }
+                ] 
+            },
+            laundry: {
+                title: 'المغسلة الفندقية', subtitle: 'خدمات الغسيل والكي والتعقيم الفوري للنزلاء', btnText: 'أمر غسيل جديد',
+                data: [
+                    { id: 'جناح 102', title: 'تنظيف جاف وكي طقم رسمي قطعتين', price: 45, status: 'قيد الغسيل', color: 'amber', detail: 'استلام عاجل - تسليم قبل الساعة ٥ عصراً' },
+                    { id: 'غرفة 205', title: 'غسيل عادي وتجفيف ملاءات عائلية', price: 30, status: 'مكتمل', color: 'emerald', detail: 'تم إعادتها للغرفة مع شارة التعقيم' }
+                ]
+            },
+            accounting: { 
+                title: 'الإدارة المالية والمحاسبة', subtitle: 'تتبع تدفقات الإيرادات والمصروفات بالتفقيط الآلي للريال', btnText: 'تسجيل قيد مالي',
+                data: [
+                    { id: 'REV-089', title: 'دفعة حجز الجناح الملكي 101', price: 1500, status: 'إيراد متسلم', color: 'emerald', detail: 'عملة ورقية - تفقيط: فقط ألف وخمسمائة ريال لا غير' },
+                    { id: 'EXP-120', title: 'شراء مواد تموينية ومستلزمات مطبخ', price: -850, status: 'مصروفات', color: 'red', detail: 'فاتورة ضريبية رقم 9087 - تفقيط: ثمانمائة وخمسون ريالاً' }
+                ] 
+            },
+            maintenance: { 
+                title: 'الصيانة الدورية والتشغيل', subtitle: 'بلاغات صيانة المكيفات، الكهرباء، والسباكة للمرافق', btnText: 'فتح بلاغ صيانة',
+                data: [
+                    { id: 'جناح 203', title: 'عطل مفاجئ في تبريد التكييف المركزي', price: 250, status: 'قيد العمل', color: 'amber', detail: 'تغيير فلتر الهواء وفحص غاز التبريد' },
+                    { id: 'المسبح العام', title: 'تعديل مستويات الكلور والمقاييس المائية', price: 120, status: 'مجدول', color: 'blue', detail: 'فحص فلاتر المضخات رقم ٤ و ٥' }
+                ] 
+            },
+            admin: {
+                title: 'الإدارة العامة (قاعدة المستخدمين)', subtitle: 'تنظيم شفتات العمل ومستويات صلاحية الموظفين والعملاء', btnText: 'إضافة مستخدم (من شاشة الدخول)',
+                data: [] // تُملأ من LocalStorage
+            }
+        };
+
+        function syncAdminViewFromLocalStorage() {
+            const usersDb = JSON.parse(localStorage.getItem('marhab_users_db')) || [];
+            views.admin.data = usersDb.map(u => ({
+                id: u.username,
+                title: `الاسم: ${u.name}`,
+                price: 0,
+                status: u.role === 'employee' ? 'موظف/إدارة' : 'عميل/نزيل',
+                color: u.role === 'employee' ? 'emerald' : 'blue',
+                detail: u.role === 'employee' ? `اسم المستخدم: ${u.username} | القسم: ${u.dept} | الفرع: ${u.branch}` : `اسم المستخدم: ${u.username} | نوع الحساب: عميل فندقي`
+            }));
+        }
+
+        // --- الانيميشن الأصلي لشاشة التحميل ---
+        window.onload = () => {
+            syncAdminViewFromLocalStorage();
+            const progress = document.getElementById('splash-progress');
+            const status = document.getElementById('splash-status');
+            
+            setTimeout(() => {
+                progress.style.width = '25%';
+                status.innerText = 'جاري الاتصال الآمن بقاعدة بيانات Microsoft SQL Server...';
+            }, 800);
+
+            setTimeout(() => {
+                progress.style.width = '55%';
+                status.innerText = 'تحديث مستويات الصلاحية وتحميل واجهات Glassmorphism...';
+            }, 1800);
+
+            setTimeout(() => {
+                progress.style.width = '85%';
+                status.innerText = 'التحقق التلقائي من سلامة توقيت النظام ضد محاولات التلاعب...';
+            }, 2800);
+
+            setTimeout(() => {
+                progress.style.width = '100%';
+                status.innerText = 'تمت المصادقة الأمنية لشبكة فندق مَرحَب بنجاح.';
+            }, 3600);
+
+            setTimeout(() => {
+                skipSplash();
+                checkSessionPersistence();
+            }, 4200);
+        };
+
+        function skipSplash() {
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                splash.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => splash.remove(), 1000);
+            }
+        }
+
+        // التحقق من حالة الجلسة
+        function checkSessionPersistence() {
+            const activeSession = localStorage.getItem('marhab_active_session');
+            if (activeSession) {
+                const session = JSON.parse(activeSession);
+                showToast('أهلاً بك مجدداً', `تم استعادة جلسة العمل لـ ${session.name}`, 'success');
+                proceedToDashboard(session);
+            }
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if(element) element.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // نظام المصادقة المطور الجديد (Auth System)
+        // ==========================================
+        let isLoginMode = true;
+
+        function showLoginScreen() { document.getElementById('login-screen').classList.remove('hidden'); }
+        function hideLoginScreen() { document.getElementById('login-screen').classList.add('hidden'); }
+
+        function setAuthMode(login) {
+            isLoginMode = login;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const roleGroup = document.getElementById('role-group');
+            const fullnameGroup = document.getElementById('fullname-group');
+            const confirmPassGroup = document.getElementById('confirm-password-group');
+            const mainBtn = document.getElementById('auth-main-btn');
+            const subtitle = document.getElementById('auth-subtitle');
+
+            document.getElementById('auth-username').value = '';
+            document.getElementById('auth-password').value = '';
+            document.getElementById('auth-confirm-password').value = '';
+
+            if (isLoginMode) {
+                tabLogin.className = "flex-1 py-2 text-sm font-bold bg-amber-500/10 text-amber-500 rounded-lg transition-all";
+                tabRegister.className = "flex-1 py-2 text-sm text-slate-400 hover:text-white transition-all";
+                roleGroup.classList.add('hidden');
+                fullnameGroup.classList.add('hidden');
+                confirmPassGroup.classList.add('hidden');
+                document.getElementById('employee-fields').classList.add('hidden');
+                
+                mainBtn.innerHTML = 'تسجيل الدخول ➔';
+                subtitle.innerHTML = 'يرجى تسجيل الدخول للوصول لقاعدة البيانات';
+            } else {
+                tabRegister.className = "flex-1 py-2 text-sm font-bold bg-amber-500/10 text-amber-500 rounded-lg transition-all";
+                tabLogin.className = "flex-1 py-2 text-sm text-slate-400 hover:text-white transition-all";
+                roleGroup.classList.remove('hidden');
+                fullnameGroup.classList.remove('hidden');
+                confirmPassGroup.classList.remove('hidden');
+                handleRoleChange(); 
+                
+                mainBtn.innerHTML = 'إنشاء الحساب والدخول ➔';
+                subtitle.innerHTML = 'قم بتعبئة بياناتك لإنشاء حساب جديد';
+            }
+        }
+
+        function handleRoleChange() {
+            if(isLoginMode) return;
+            const role = document.querySelector('input[name="user_role"]:checked').value;
+            const empFields = document.getElementById('employee-fields');
+            if (role === 'employee') {
+                empFields.classList.remove('hidden');
+            } else {
+                empFields.classList.add('hidden');
+            }
+        }
+
+        function submitAuth() {
+            const username = document.getElementById('auth-username').value.trim();
+            const pass = document.getElementById('auth-password').value;
+            let usersDb = JSON.parse(localStorage.getItem('marhab_users_db')) || [];
+
+            if (!username || !pass) {
+                showToast('خطأ أمني', 'الرجاء إدخال اسم المستخدم وكلمة المرور', 'error');
+                return;
+            }
+
+            if (isLoginMode) {
+                const user = usersDb.find(u => u.username === username && u.password === pass);
+                if (user) {
+                    const session = { name: user.name, role: user.role, dept: user.dept, branch: user.branch };
+                    localStorage.setItem('marhab_active_session', JSON.stringify(session));
+                    showToast('تمت المصادقة', `مرحباً بك مجدداً يا ${user.name}`, 'success');
+                    proceedToDashboard(session);
+                } else {
+                    showToast('فشل الدخول', 'اسم المستخدم أو كلمة المرور غير صحيحة.', 'error');
+                }
+            } else {
+                const fullname = document.getElementById('auth-fullname').value.trim();
+                const confirmPass = document.getElementById('auth-confirm-password').value;
+                const role = document.querySelector('input[name="user_role"]:checked').value;
+
+                if (!fullname) { showToast('بيانات ناقصة', 'الرجاء إدخال الاسم الكامل', 'error'); return; }
+                if (pass !== confirmPass) { showToast('خطأ أمني', 'كلمتي المرور غير متطابقتين', 'error'); return; }
+                if (usersDb.some(u => u.username.toLowerCase() === username.toLowerCase())) { 
+                    showToast('اسم مستخدم مكرر', 'اسم المستخدم هذا محجوز، يرجى اختيار اسم آخر.', 'error'); return; 
+                }
+
+                const newUser = { username, password: pass, name: fullname, role: role };
+                if (role === 'employee') {
+                    newUser.branch = document.getElementById('auth-branch').value;
+                    newUser.dept = document.getElementById('auth-dept').value;
+                } else {
+                    newUser.branch = 'عميل النظام';
+                    newUser.dept = 'حساب نزيل';
+                }
+
+                usersDb.push(newUser);
+                localStorage.setItem('marhab_users_db', JSON.stringify(usersDb));
+
+                const session = { name: newUser.name, role: newUser.role, dept: newUser.dept, branch: newUser.branch };
+                localStorage.setItem('marhab_active_session', JSON.stringify(session));
+                showToast('تم التسجيل بنجاح', `أهلاً بك يا ${session.name} في بوابة مَرحَب`, 'success');
+                proceedToDashboard(session);
+            }
+        }
+
+        function proceedToDashboard(session) {
+            setTimeout(() => {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('landing-page').classList.add('hidden');
+                document.getElementById('dashboard-app').classList.remove('hidden');
+                
+                document.getElementById('session-user-name').innerText = `أهلاً بك: ${session.name}`;
+                document.getElementById('session-user-role').innerText = session.role === 'employee' ? `${session.branch} | ${session.dept}` : 'عميل فندقي مسجل';
+                
+                renderView('reception');
+            }, 500);
+        }
+
+        function logout() {
+            localStorage.removeItem('marhab_active_session');
+            showToast('تسجيل الخروج', 'تم إنهاء الجلسة الآمنة، جاري إعادة توجيهك...', 'warning');
+            setTimeout(() => location.reload(), 1000);
+        }
+
+        // ==========================================
+        // نظام العرض الأساسي مع زر التعديل الجديد
+        // ==========================================
+        function renderView(viewName) {
+            currentView = viewName;
+            if (viewName === 'admin') syncAdminViewFromLocalStorage();
+            
+            const viewData = views[viewName];
+            document.getElementById('view-title').innerText = viewData.title;
+            document.getElementById('view-subtitle').innerText = viewData.subtitle;
+            document.getElementById('btn-text').innerText = viewData.btnText;
+
+            const container = document.getElementById('grid-container');
+            container.innerHTML = viewData.data.map((item, index) => {
+                const colorMap = {
+                    'emerald': 'text-emerald-400 bg-emerald-400/10 border-emerald-500/20',
+                    'red': 'text-red-400 bg-red-400/10 border-red-500/20',
+                    'amber': 'text-amber-400 bg-amber-400/10 border-amber-500/20',
+                    'blue': 'text-blue-400 bg-blue-400/10 border-blue-500/20',
+                    'slate': 'text-slate-400 bg-slate-400/10 border-slate-500/20'
+                };
+                const badgeStyle = colorMap[item.color] || 'text-slate-400 bg-slate-800 border-slate-700';
+                
+                let displayPrice = item.price;
+                if(viewName === 'accounting') {
+                    displayPrice = item.price > 0 ? `+ ${item.price} ر.س` : `${item.price} ر.س`;
+                } else if(viewName === 'admin') {
+                    displayPrice = 'صلاحية نشطة';
+                } else {
+                    displayPrice = item.price > 0 ? `${item.price} ر.س` : 'بدون تكلفة';
+                }
+
+                // إضافة أزرار الحذف والتعديل بداخل الـ overlay نفسه لسهولة النقر والتفاعل
+                return `
+                <div class="card-container glass-panel p-6 rounded-2xl relative overflow-hidden flex flex-col h-56 justify-between glass-card-hover group">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xl font-bold text-white tracking-wide">${item.id}</span>
+                            <span class="text-[10px] px-2.5 py-0.5 rounded-full border font-bold ${badgeStyle}">
+                                ${item.status}
+                            </span>
+                        </div>
+                        <h4 class="text-sm font-medium text-slate-200">${item.title}</h4>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mt-auto border-t border-slate-900 pt-3">
+                        <span class="text-amber-500 font-extrabold text-sm">${displayPrice}</span>
+                    </div>
+
+                    <div class="details-overlay absolute inset-0 bg-[#070707]/95 p-6 flex flex-col justify-between border border-amber-500/30 rounded-2xl">
+                        <div>
+                            <span class="text-[10px] text-amber-500 font-bold tracking-widest block mb-2 uppercase">مواصفات وتفاصيل السجل</span>
+                            <p class="text-xs text-slate-300 leading-relaxed">${item.detail}</p>
+                        </div>
+                        
+                        <!-- أزرار الإجراءات داخل الـ Hover -->
+                        <div class="flex gap-2 mt-4 z-50 relative">
+                            ${viewName !== 'admin' ? `
+                                <button onclick="editItem('${viewName}', ${index})" class="flex-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 py-2 rounded-lg text-xs transition-colors">✏️ تعديل</button>
+                                <button onclick="removeItem('${viewName}', ${index})" class="flex-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 py-2 rounded-lg text-xs transition-colors">🗑️ حذف</button>
+                            ` : `<p class="text-[10px] text-slate-500 text-center w-full">إدارة المستخدمين تتم من لوحة التسجيل</p>`}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('bg-amber-500/10', link.dataset.view === viewName);
+                link.classList.toggle('text-amber-500', link.dataset.view === viewName);
+                link.classList.toggle('font-bold', link.dataset.view === viewName);
+            });
+
+            recalculateFinancials();
+        }
+
+        function recalculateFinancials() {
+            let total = 12450;
+            views.accounting.data.forEach(item => { total += item.price; });
+            document.getElementById('total-revenue-label').innerText = `${total.toLocaleString()} ر.س`;
+        }
+
+        // ==========================================
+        // نظام التعديل والإضافة المحدث للحقول
+        // ==========================================
+        function openModal(isEdit = false) {
+            if (currentView === 'admin') {
+                showToast('تنبيه أمني', 'تسجيل المستخدمين يتم من خلال شاشة تسجيل الدخول فقط.', 'warning');
+                return;
+            }
+
+            if (!isEdit) editingIndex = -1;
+
+            const modal = document.getElementById('modal');
+            const formContainer = document.getElementById('modal-form');
+            const title = document.getElementById('modal-title');
+            
+            title.innerText = isEdit ? 'تعديل السجل الحالي' : 'إضافة سجل جديد';
+            let formHTML = '';
+            
+            // نماذج الحقول مع إضافة عناوين (Labels) ثابتة لتوضيح الحقول أثناء التعديل
+            if (currentView === 'reception') {
+                formHTML = `
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">رقم الغرفة أو الجناح</label>
+                        <input id="f-id" type="text" placeholder="مثال: 101" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">نوع الجناح والمسمى</label>
+                        <input id="f-title" type="text" placeholder="مثال: جناح ملكي، غرفة عائلية" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">قيمة الليلة (بالريال)</label>
+                        <input id="f-price" type="number" placeholder="مثال: 1500" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">التفاصيل والمميزات</label>
+                        <textarea id="f-detail" placeholder="وصف كامل ومميزات الجناح والمرافق للعميل..." class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white h-20 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">الحالة الحالية</label>
+                        <select id="f-status" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                            <option value="متاح|emerald">متاح للضيافة</option>
+                            <option value="مشغول|red">مشغول حالياً</option>
+                            <option value="تحت التجهيز|amber">تحت الصيانة والتجهيز</option>
+                        </select>
+                    </div>
+                `;
+            } else if (currentView === 'accounting') {
+                formHTML = `
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">الرقم المرجعي للقيد</label>
+                        <input id="f-id" type="text" placeholder="مثال: REV-001" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">وصف الحركة المالية (البيان)</label>
+                        <input id="f-title" type="text" placeholder="مثال: دفعة حجز جناح..." class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">المبلغ المالي</label>
+                        <input id="f-price" type="number" placeholder="استخدم قيمة سلبية للمصروفات (-)" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">التفاصيل والملاحظات</label>
+                        <textarea id="f-detail" placeholder="تفاصيل التفقيط والحساب البنكي والجهة المستلمة..." class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white h-20 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">نوع الحركة</label>
+                        <select id="f-status" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                            <option value="إيراد متسلم|emerald">إيراد مالي (+)</option>
+                            <option value="مصروفات|red">مصروف مالي (-)</option>
+                        </select>
+                    </div>
+                `;
+            } else if (currentView === 'restaurant' || currentView === 'cafe') {
+                formHTML = `
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">رقم الطاولة أو الجناح</label>
+                        <input id="f-id" type="text" placeholder="مثال: طاولة 8 أو جناح 101" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">تفاصيل الطلب</label>
+                        <input id="f-title" type="text" placeholder="أصناف المأكولات والمشروبات..." class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">إجمالي التكلفة</label>
+                        <input id="f-price" type="number" placeholder="إجمالي الفاتورة" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">ملاحظات إضافية</label>
+                        <textarea id="f-detail" placeholder="أية ملاحظات إضافية على الطلب أو درجات الطهي..." class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white h-20 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">حالة الطلب</label>
+                        <select id="f-status" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                            <option value="جاري التحضير|amber">جاري التحضير</option>
+                            <option value="تم التسليم|emerald">تم التسليم</option>
+                        </select>
+                    </div>
+                `;
+            } else {
+                formHTML = `
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">المُعرّف الفريد</label>
+                        <input id="f-id" type="text" placeholder="المكان أو المعرّف (مثال: صيانة مسبح)" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">العنوان / المسمى</label>
+                        <input id="f-title" type="text" placeholder="العنوان الأساسي" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">التكلفة (إن وجدت)</label>
+                        <input id="f-price" type="number" placeholder="التكلفة التقديرية" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">التفاصيل والشرح</label>
+                        <textarea id="f-detail" placeholder="شرح تفصيلي للمهمة..." class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white h-20 resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-2">حالة السجل</label>
+                        <select id="f-status" class="w-full bg-black border border-slate-800 p-3.5 rounded-xl outline-none text-xs focus:border-amber-500 text-white">
+                            <option value="نشط / قيد العمل|amber">قيد المتابعة والعمل</option>
+                            <option value="مكتمل|emerald">مكتمل بالكامل</option>
+                            <option value="مجدول|blue">مجدول للوقت اللاحق</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            formContainer.innerHTML = formHTML;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modal-content').classList.remove('scale-95');
+            }, 10);
+        }
+
+        // دالة التعديل واسترجاع البيانات
+        function editItem(view, index) {
+            const item = views[view].data[index];
+            editingIndex = index;
+            openModal(true);
+            
+            setTimeout(() => {
+                document.getElementById('f-id').value = item.id;
+                document.getElementById('f-title').value = item.title;
+                document.getElementById('f-price').value = item.price;
+                document.getElementById('f-detail').value = item.detail;
+                document.getElementById('f-status').value = `${item.status}|${item.color}`;
+            }, 50); // انتظار بسيط لرسم الحقول
+        }
+
+        function closeModal() { 
+            const modal = document.getElementById('modal');
+            modal.classList.add('opacity-0');
+            document.getElementById('modal-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function saveEntry() {
+            const id = document.getElementById('f-id').value;
+            const title = document.getElementById('f-title').value;
+            const price = parseFloat(document.getElementById('f-price').value) || 0;
+            const detail = document.getElementById('f-detail').value || 'لا تتوفر تفاصيل إضافية لهذا السجل.';
+            const statusRaw = document.getElementById('f-status').value;
+            const [status, color] = statusRaw.split('|');
+
+            if(id && title) {
+                const newItem = { id, title, price, status, color, detail };
+                
+                if (editingIndex > -1) {
+                    views[currentView].data[editingIndex] = newItem; // تحديث
+                    showToast('تم التعديل', 'تم تحديث بيانات السجل بنجاح', 'success');
+                } else {
+                    views[currentView].data.unshift(newItem); // إضافة جديدة
+                    showToast('تم بنجاح', 'تم تسجيل البيانات وتحديث قاعدة البيانات الفورية', 'success');
+                }
+                
+                renderView(currentView);
+                closeModal();
+            } else {
+                showToast('خطأ إدخال', 'يرجى ملء جميع الحقول المطلوبة', 'error');
+            }
+        }
+
+        function removeItem(view, index) { 
+            views[view].data.splice(index, 1); 
+            renderView(view); 
+            showToast('تم الحذف', 'تم حذف السجل من قاعدة البيانات', 'warning');
+        }
+
+        // ==========================================
+        // وظائف الذكاء الاصطناعي والمؤقت الأصلية
+        // ==========================================
+        function openAI() { document.getElementById('ai-modal').classList.remove('hidden'); }
+        function closeAI() { document.getElementById('ai-modal').classList.add('hidden'); }
+        
+        function sendToAI() {
+            const val = document.getElementById('ai-input').value;
+            if(!val) return;
+            const chatBox = document.getElementById('ai-chat');
+            
+            chatBox.innerHTML += `<div class="text-left mb-3"><div class="bg-amber-500/10 text-white p-3 rounded-xl border border-amber-500/30 inline-block max-w-[85%] text-right leading-relaxed">${val}</div></div>`;
+            document.getElementById('ai-input').value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            setTimeout(() => {
+                const responses = [
+                    "تم تحليل البيانات التشغيلية. نوصي بزيادة أسعار الأجنحة بنسبة 5% غداً لوجود عجز مع الحجوزات القادمة.",
+                    "بناءً على طلبك، قمت بصياغة رسالة اعتذار احترافية للنزيل للتأخير في خدمات المغسلة. هل ترغب في إرسالها لصالحه؟",
+                    "تنبيه مالي: مصروفات الصيانة ارتفعت قليلاً هذا الأسبوع بسبب قطع غيار مكيفات الجناح 203. نوصي بجدولة الفحص الوقائي."
+                ];
+                const randomReply = responses[Math.floor(Math.random() * responses.length)];
+                chatBox.innerHTML += `<div class="text-right mb-3"><div class="bg-slate-900 border border-slate-800 p-3 rounded-xl inline-block max-w-[85%] text-right leading-relaxed">✨ ${randomReply}</div></div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        }
+
+        // Time tampering prevention (منع التلاعب بالوقت)
+        let originalTime = new Date().getTime();
+        setInterval(() => {
+            let currentTime = new Date().getTime();
+            if (currentTime < originalTime - 10000) { 
+                document.body.innerHTML = `
+                    <div style="background-color:#030303; color:#ef4444; text-align:center; padding:100px 20px; font-family:'Tajawal',sans-serif; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                        <h1 style="font-size:3rem; font-weight:900; margin-bottom:20px; color:#ef4444;">تم اكتشاف تلاعب بالتاريخ والوقت!</h1>
+                        <p style="color:#94a3b8; font-size:1.2rem; max-w:xl; line-height:1.8;">نظام حماية مَرحَب أغلق البرنامج تلقائياً لمنع التلاعب بسجلات وتاريخ الحجوزات وعقود التأجير. يرجى إعادة ضبط تاريخ جهازك الفعلي أو الاتصال بالدعم الفني فوراً.</p>
+                        <button onclick="location.reload()" style="margin-top:40px; background-color:#ef4444; color:white; font-weight:bold; padding:15px 40px; border-radius:12px; border:none; cursor:pointer;">إعادة الاتصال الآمن والمطابقة</button>
+                    </div>
+                `;
+            }
+            originalTime = currentTime;
+        }, 4000);
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'border-emerald-500/40 text-emerald-400 bg-emerald-950/80',
+                error: 'border-red-500/40 text-red-400 bg-red-950/80',
+                warning: 'border-amber-500/40 text-amber-400 bg-amber-950/80'
+            };
+            const emojis = { success: '✓', error: '✕', warning: '⚠' };
+
+            toast.className = `glass-panel p-4 rounded-2xl border flex gap-3 shadow-xl transition-all duration-500 translate-x-12 opacity-0 ${colors[type] || colors.success}`;
+            toast.innerHTML = `
+                <div class="text-lg font-bold">${emojis[type] || '✓'}</div>
+                <div>
+                    <h5 class="font-bold text-xs mb-0.5">${title}</h5>
+                    <p class="text-[11px] opacity-80 leading-relaxed">${message}</p>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-x-12', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-x-12', 'opacity-0');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
